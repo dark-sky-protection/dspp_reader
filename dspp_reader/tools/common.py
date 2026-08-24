@@ -9,7 +9,7 @@ import yaml
 
 from dspp_reader.sqmle.sqmle import SQMLE
 from dspp_reader.tessw4c import TESSW4C
-from dspp_reader.tools import get_args, setup_logging
+from dspp_reader.tools import get_args, mask_config, setup_logging
 
 __version__ = version('dspp-reader')
 
@@ -61,7 +61,7 @@ def read_device(device_type: str, config_fields_default: dict, args: Union[None,
 
         logger.info("Use --help for more information. Pay attention to --config-file and --config-file-example")
         sys.exit(1)
-    logger.info(f"Using the following configuration:\n\n\t{re.sub('\n', '\n\t', yaml.dump(config, sort_keys=False))}")
+    logger.info(f"Using the following configuration:\n\n\t{re.sub('\n', '\n\t', yaml.dump(mask_config(config, keys_to_mask=('api_token',)), sort_keys=False))}")
 
     config.pop("save_logs_to", None)
 

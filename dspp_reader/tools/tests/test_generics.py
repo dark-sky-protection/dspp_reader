@@ -7,7 +7,7 @@ from unittest import TestCase
 
 from unittest.mock import patch, Mock
 
-from dspp_reader.tools import Device, Site
+from dspp_reader.tools import Device, Site, mask_config
 from dspp_reader.tools.generics import augment_data, clean_data, get_filename
 
 
@@ -148,6 +148,25 @@ class TestGetFilename(TestCase):
         expected_filename_full_path = Path(self.save_files_to, expected_filename)
         self.assertEqual(filename, expected_filename_full_path)
 
+
+class TestMaskConfig(TestCase):
+
+
+    def test_config_is_successfully_masked(self):
+        safe_to_be_public_key = "safe_to_be_public"
+        to_be_masked_key = "to_be_masked"
+
+        config = {
+            safe_to_be_public_key: "This is OK",
+            to_be_masked_key: "this must be kept secret 1234"
+        }
+
+        masked_config = mask_config(config=config, keys_to_mask=(to_be_masked_key,))
+
+        self.assertEqual(masked_config[safe_to_be_public_key], config[safe_to_be_public_key])
+        self.assertNotEqual(masked_config[to_be_masked_key], config[to_be_masked_key])
+        self.assertIn('1234', masked_config[to_be_masked_key])
+        self.assertIn('********', masked_config[to_be_masked_key])
 #
 # class TestGetArgs(TestCase):
 #

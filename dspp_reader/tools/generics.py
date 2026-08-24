@@ -96,6 +96,13 @@ def augment_data(data, timestamp, device: Union[None, Device] = None):
             data['elevation'] = device.site.elevation
     return data
 
+def mask_config(config, keys_to_mask=("api_token", )):
+    masked = copy.deepcopy(config)
+    for key in keys_to_mask:
+        if key in masked:
+            masked[key] = "********" + masked[key][-4:] if masked[key] else masked[key]
+    return masked
+
 
 def setup_logging(debug=False, device_type='photometer', device_id='0000', save_logs_to=None):  # pragma: no cover
     """Setup logging format and file rotation.
