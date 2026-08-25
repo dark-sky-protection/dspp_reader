@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import shutil
 from unittest.mock import patch, MagicMock
 
 import astropy.units as u
@@ -83,8 +84,30 @@ class TestSQMLE(TestCase):
 
     def tearDown(self):
         for f in self.files_to_remove:
-            if f.exists():
+            if f.exists() and f.is_file():
                 f.unlink()
+            elif f.exists() and f.is_dir():
+                shutil.rmtree(f)
+
+    @freeze_time("2026-08-20 12:00:00", tz_offset=0)
+    def test_get_data_point_success(self):
+        with patch.object(self.sqmle, '_send_command') as mock_send_command:
+            mock_send_command.return_value = "r, 16.72m,0000000020Hz,0000023192c,0000000.050s, 025.4C,00007826"
+            augmented_data = self.sqmle.get_data_point()
+            self.assertIsInstance(augmented_data, dict)
+            self.assertEqual(mock_send_command.call_count, 3)
+
+    @freeze_time("2026-08-20 12:00:00", tz_offset=0)
+    def test_get_data_point_error_in_data_parsing(self):
+        with patch.object(self.sqmle, '_send_command') as mock_send_command:
+            mock_send_command.side_effect = [
+                "r, 16.72m,0000000020Hz,0000023192c,",
+                "r, 16.72m,0000000020Hz,0000023192c,0000000.050s, 025.4C,00007826",
+                "r, 16.72m,0000000020Hz,0000023192c,0000000.050s, 025.4C,00007826",
+                "r, 16.72m,0000000020Hz,0000023192c,0000000.050s, 025.4C,00007826"]
+            augmented_data = self.sqmle.get_data_point()
+            self.assertIsInstance(augmented_data, dict)
+            self.assertEqual(mock_send_command.call_count, 4)
 
 
     @patch('dspp_reader.sqmle.sqmle.sleep')
