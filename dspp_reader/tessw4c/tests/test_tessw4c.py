@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import shutil
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch, MagicMock
@@ -74,8 +75,10 @@ class TestTESSW4C(TestCase):
 
     def tearDown(self):
         for f in self.files_to_remove:
-            if f.exists():
+            if f.exists() and f.is_file():
                 f.unlink()
+            elif f.exists() and f.is_dir():
+                shutil.rmtree(f)
 
     def test_tessew4c(self):
         self.assertIsInstance(self.tessw4c, TESSW4C)
@@ -155,3 +158,83 @@ class TestTESSW4C(TestCase):
             json.dumps(organized_data)
         except (TypeError, ValueError) as e:
             self.fail(f"The result is not JSON serializable: {e}")
+
+    def test_no_site_and_no_device(self):
+        with self.assertRaises(SystemExit):
+            TESSW4C(site_id='',
+                    site_name=self.tessw4c.site_name,
+                    site_timezone=self.tessw4c.site_timezone,
+                    site_latitude=self.tessw4c.site_latitude,
+                    site_longitude=self.tessw4c.site_longitude,
+                    site_elevation=self.tessw4c.site_elevation,
+                    sun_altitude=self.tessw4c.sun_altitude,
+                    device_type='',
+                    device_id='',
+                    device_altitude=0,
+                    device_azimuth=0,
+                    device_ip='',
+                    device_port=0,
+                    delay_between_reads=self.tessw4c.delay_between_reads,
+                    read_always=self.tessw4c.read_always,
+                    save_to_file=self.tessw4c.save_to_file,
+                    save_to_database=self.tessw4c.save_to_database,
+                    post_to_api=self.tessw4c.post_to_api,
+                    save_files_to=Path('.'),
+                    api_endpoint=self.tessw4c.api_endpoint,
+                    api_token=self.tessw4c.api_token,
+                    file_format='csv')
+
+    def test_create_folder(self):
+        save_files_to = Path('./test_folder/')
+        TESSW4C(site_id=self.tessw4c.site_id,
+                site_name=self.tessw4c.site_name,
+                site_timezone=self.tessw4c.site_timezone,
+                site_latitude=self.tessw4c.site_latitude,
+                site_longitude=self.tessw4c.site_longitude,
+                site_elevation=self.tessw4c.site_elevation,
+                sun_altitude=self.tessw4c.sun_altitude,
+                device_type=self.tessw4c.device_type,
+                device_id=self.tessw4c.device_id,
+                device_altitude=self.tessw4c.device_altitude,
+                device_azimuth=self.tessw4c.device_azimuth,
+                device_ip=self.tessw4c.device_ip,
+                device_port=self.tessw4c.device_port,
+                delay_between_reads=self.tessw4c.delay_between_reads,
+                read_always=self.tessw4c.read_always,
+                save_to_file=self.tessw4c.save_to_file,
+                save_to_database=self.tessw4c.save_to_database,
+                post_to_api=self.tessw4c.post_to_api,
+                save_files_to=save_files_to,
+                api_endpoint=self.tessw4c.api_endpoint,
+                api_token=self.tessw4c.api_token,
+                file_format='txt')
+
+        self.assertTrue(os.path.exists(save_files_to))
+        self.files_to_remove.append(save_files_to)
+
+    def test_create_folder_in_forbidden_path(self):
+        save_files_to = Path('/sys/test_folder/')
+        with self.assertRaises(SystemExit):
+            TESSW4C(site_id=self.tessw4c.site_id,
+                    site_name=self.tessw4c.site_name,
+                    site_timezone=self.tessw4c.site_timezone,
+                    site_latitude=self.tessw4c.site_latitude,
+                    site_longitude=self.tessw4c.site_longitude,
+                    site_elevation=self.tessw4c.site_elevation,
+                    sun_altitude=self.tessw4c.sun_altitude,
+                    device_type=self.tessw4c.device_type,
+                    device_id=self.tessw4c.device_id,
+                    device_altitude=self.tessw4c.device_altitude,
+                    device_azimuth=self.tessw4c.device_azimuth,
+                    device_ip=self.tessw4c.device_ip,
+                    device_port=self.tessw4c.device_port,
+                    delay_between_reads=self.tessw4c.delay_between_reads,
+                    read_always=self.tessw4c.read_always,
+                    save_to_file=self.tessw4c.save_to_file,
+                    save_to_database=self.tessw4c.save_to_database,
+                    post_to_api=self.tessw4c.post_to_api,
+                    save_files_to=save_files_to,
+                    api_endpoint=self.tessw4c.api_endpoint,
+                    api_token=self.tessw4c.api_token,
+                    file_format='txt')
+
