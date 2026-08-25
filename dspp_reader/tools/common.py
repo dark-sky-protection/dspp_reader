@@ -54,7 +54,7 @@ def read_device(device_type: str, config_fields_default: dict, args: Union[None,
     logger = logging.getLogger()
     logger.info(f"Starting {device_type.upper()} reader, Version: {__version__}")
 
-    invalid_fields = [k for k, v in config.items() if v is None and 'udp' not in k]
+    invalid_fields = [k for k, v in config.items() if v is None]
     if invalid_fields:
         for field in invalid_fields:
             logger.error(f"Missing argument: --{re.sub('_', '-', field)}")
