@@ -9,7 +9,7 @@ import yaml
 
 from dspp_reader.sqmle.sqmle import SQMLE
 from dspp_reader.tessw4c import TESSW4C
-from dspp_reader.tools import get_args, setup_logging
+from dspp_reader.tools import get_args, mask_config, setup_logging
 
 __version__ = version('dspp-reader')
 
@@ -25,7 +25,7 @@ def read_device(device_type: str, config_fields_default: dict, args: Union[None,
     Handles `KeyboardInterrupt` and `NotImplementedError` to allow for a clean exit.
 
     Args:
-        device_type (str): Type of the device for selecting different behaviour.
+        device_type (str): Type of the device for selecting different behavior.
         config_fields_default (dict): Dictionary of configuration fields to use.
         args (Union[None, list]): Optional list of arguments to pass to argparse.
     """
@@ -54,14 +54,14 @@ def read_device(device_type: str, config_fields_default: dict, args: Union[None,
     logger = logging.getLogger()
     logger.info(f"Starting {device_type.upper()} reader, Version: {__version__}")
 
-    invalid_fields = [k for k, v in config.items() if v is None and 'udp' not in k]
+    invalid_fields = [k for k, v in config.items() if v is None]
     if invalid_fields:
         for field in invalid_fields:
             logger.error(f"Missing argument: --{re.sub('_', '-', field)}")
 
         logger.info("Use --help for more information. Pay attention to --config-file and --config-file-example")
         sys.exit(1)
-    logger.info(f"Using the following configuration:\n\n\t{re.sub('\n', '\n\t', yaml.dump(config, sort_keys=False))}")
+    logger.info(f"Using the following configuration:\n\n\t{re.sub('\n', '\n\t', yaml.dump(mask_config(config, keys_to_mask=('api_token',)), sort_keys=False))}")
 
     config.pop("save_logs_to", None)
 
