@@ -5,6 +5,7 @@ import os
 import time
 from typing import Union
 
+import astropy.units as u
 from astropy.units import Quantity
 from argparse import ArgumentParser, SUPPRESS, Namespace
 from importlib.metadata import version
@@ -14,6 +15,9 @@ from pathlib import Path
 
 
 __version__ = version('dspp-reader')
+
+SKY_BRIGHTNESS_UNIT = u.mag / u.arcsec ** 2
+"""Unit of the sky brightness readings of both devices: magnitudes per square arcsecond."""
 
 from dspp_reader.tools import Device
 

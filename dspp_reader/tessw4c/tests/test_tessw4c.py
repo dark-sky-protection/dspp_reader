@@ -85,9 +85,25 @@ class TestTESSW4C(TestCase):
 
     def test_get_header(self):
         filename = f"tessw4c_filename.tsv"
-        expected_header = f"# File name: {filename}\n# udp\trev\tname\twdBm\thash\tain\tF1_freq\tF1_mag\tF1_zp\tF2_freq\tF2_mag\tF2_zp\tF3_freq\tF3_mag\tF3_zp\tF4_freq\tF4_mag\tF4_zp\ttamb\ttsky\n"
+        units = "".join(f"# F{i}_{column}: {unit}\n" for i in range(1, 5) for column, unit in (("freq", "Hz"), ("mag", "mag / arcsec2"), ("zp", "mag")))
+        units += "# tamb: C\n# tsky: C\n"
+        expected_header = f"# File name: {filename}\n{units}# udp\trev\tname\twdBm\thash\tain\tF1_freq\tF1_mag\tF1_zp\tF2_freq\tF2_mag\tF2_zp\tF3_freq\tF3_mag\tF3_zp\tF4_freq\tF4_mag\tF4_zp\ttamb\ttsky\n"
         header = self.tessw4c._get_header(data=self.tessw4c_data, filename=filename)
         self.assertEqual(header, expected_header)
+
+    def test_get_header__augmented_data(self):
+        filename = "tessw4c_filename.tsv"
+        augmented_data = augment_data(data=self.tessw4c_data, timestamp=datetime.datetime.now(datetime.UTC), device=self.tessw4c.device)
+        header = self.tessw4c._get_header(data=augmented_data, filename=filename)
+        for unit_line in ["# F1_freq: Hz\n", "# F4_zp: mag\n", "# tamb: C\n", "# tsky: C\n",
+                          "# latitude: deg\n", "# longitude: deg\n", "# elevation: m\n"]:
+            self.assertIn(unit_line, header)
+
+    def test_get_line_for_plain_text__strips_units(self):
+        augmented_data = augment_data(data=self.tessw4c_data, timestamp=datetime.datetime.now(datetime.UTC), device=self.tessw4c.device)
+        line = self.tessw4c._get_line_for_plain_text(data=augmented_data)
+        self.assertNotIn(" deg", line)
+        self.assertTrue(line.rstrip("\n").endswith("\t-30.169166\t-30.169166\t2174.0"))
 
     def test_get_line_for_plain_text(self):
         expected_line = "617831\t3\tstars1402\t-63\tD30\t501\t90000.0\t8.58\t20.97\t11111.1\t7.45\t20.06\t90000.0\t6.99\t20.97\t90000.0\t8.58\t19.85\t29.13\t-17.55\n"
