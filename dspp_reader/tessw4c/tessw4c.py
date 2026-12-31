@@ -11,12 +11,26 @@ from pathlib import Path
 from requests.exceptions import ConnectionError
 from zoneinfo import ZoneInfo
 
+import astropy.units as u
 import requests
+from astropy.units import Quantity
 
 from dspp_reader.tools import Site, Device
-from dspp_reader.tools.generics import augment_data, get_filename, clean_data
+from dspp_reader.tools.generics import augment_data, get_filename, clean_data, SKY_BRIGHTNESS_UNIT
 
 logger = logging.getLogger(__name__)
+
+
+CHANNEL_UNITS = {
+    'freq': u.Hz,
+    'mag': SKY_BRIGHTNESS_UNIT,
+    'zp': u.mag,
+}
+
+COLUMN_UNITS = {
+    'tamb': u.C,
+    'tsky': u.C,
+}
 
 
 class TESSW4C(object):
@@ -221,14 +235,26 @@ class TESSW4C(object):
             logger.info(f"{self.device_type.upper()} stopped by user")
 
     def _get_header(self, data, filename):
+        """Create the header of the data file.
+
+        Lists one ``# column: unit`` line for each column with a known unit, followed by the column names.
+        """
         columns = []
+        units = []
         for key in data.keys():
             if key.startswith('F'):
                 for subkey in data[key].keys():
-                    columns.append(f"{key}_{subkey}")
+                    column = f"{key}_{subkey}"
+                    columns.append(column)
+                    if subkey in CHANNEL_UNITS:
+                        units.append(f"# {column}: {CHANNEL_UNITS[subkey]}\n")
             else:
                 columns.append(key)
-        return f"# File name: {filename}\n# {self.separator.join(columns)}\n"
+                if isinstance(data[key], Quantity):
+                    units.append(f"# {key}: {data[key].unit}\n")
+                elif key in COLUMN_UNITS:
+                    units.append(f"# {key}: {COLUMN_UNITS[key]}\n")
+        return f"# File name: {filename}\n{''.join(units)}# {self.separator.join(columns)}\n"
 
     def _get_line_for_plain_text(self, data):
         fields = []
@@ -236,6 +262,8 @@ class TESSW4C(object):
             if key.startswith('F'):
                 for subkey in data[key].keys():
                     fields.append(str(data[key][subkey]))
+            elif isinstance(data[key], Quantity):
+                fields.append(str(data[key].value))
             else:
                 fields.append(str(data[key]))
         return f"{self.separator.join(fields)}\n"

@@ -20,7 +20,7 @@ SQM-LE
     :caption: Slide sideways to see all the content.
 
     # Filename /full/path/to/data/20260310_sqmle_7281.tsv
-    # magnitude: mag
+    # magnitude: mag / arcsec2
     # frequency: Hz
     # period_count: ct
     # period_seconds: s
@@ -42,9 +42,26 @@ Since TESS-W4C data contains nested dictionaries, in order to save it to a plain
     :caption: Slide sideways to see all the content.
 
     # File name: /full/path/to/data/20260602_tess-w4c_stars1567.tsv
+    # F1_freq: Hz
+    # F1_mag: mag / arcsec2
+    # F1_zp: mag
+    # F2_freq: Hz
+    # F2_mag: mag / arcsec2
+    # F2_zp: mag
+    # F3_freq: Hz
+    # F3_mag: mag / arcsec2
+    # F3_zp: mag
+    # F4_freq: Hz
+    # F4_mag: mag / arcsec2
+    # F4_zp: mag
+    # tamb: C
+    # tsky: C
+    # latitude: deg
+    # longitude: deg
+    # elevation: m
     # udp	rev	name	wdBm	hash	ain	F1_freq	F1_mag	F1_zp	F2_freq	F2_mag	F2_zp	F3_freq	F3_mag	F3_zp	F4_freq	F4_mag	F4_zp	tamb	tsky	timestamp	localtime	device	serial_number	altitude	azimuth	site	timezone	latitude	longitude	elevation
-    542411	3	stars1567	-54	22C	489	111111.1	7.35	19.96	111111.1	7.43	20.04	76923.1	7.77	19.99	62500.0	7.95	19.94	14.83	-10.23	2026-06-02T21:46:00.605719+00:00	2026-06-02T21:46:00.605719+00:00	tess-w4c	stars1567	30	304	ctio	America/Santiago	-30.1688 deg	-70.8061 deg	2207.0 m
-    542427	3	stars1567	-54	22C	474	111111.1	7.35	19.96	111111.1	7.43	20.04	125000.0	7.25	19.99	100000.0	7.44	19.94	14.81	-10.27	2026-06-02T21:46:31.981099+00:00	2026-06-02T21:46:31.981099+00:00	tess-w4c	stars1567	30	304	ctio	America/Santiago	-30.1688 deg	-70.8061 deg	2207.0 m
+    542411	3	stars1567	-54	22C	489	111111.1	7.35	19.96	111111.1	7.43	20.04	76923.1	7.77	19.99	62500.0	7.95	19.94	14.83	-10.23	2026-06-02T21:46:00.605719+00:00	2026-06-02T21:46:00.605719+00:00	tess-w4c	stars1567	30	304	ctio	America/Santiago	-30.1688	-70.8061	2207.0
+    542427	3	stars1567	-54	22C	474	111111.1	7.35	19.96	111111.1	7.43	20.04	125000.0	7.25	19.99	100000.0	7.44	19.94	14.81	-10.27	2026-06-02T21:46:31.981099+00:00	2026-06-02T21:46:31.981099+00:00	tess-w4c	stars1567	30	304	ctio	America/Santiago	-30.1688	-70.8061	2207.0
 
 For API
 ^^^^^^^

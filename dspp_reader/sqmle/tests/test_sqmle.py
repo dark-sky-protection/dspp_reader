@@ -17,7 +17,7 @@ from dspp_reader.sqmle.sqmle import (
     READ_WITH_SERIAL_NUMBER,
     REQUEST_CALIBRATION_INFORMATION,
     UNIT_INFORMATION_REQUEST)
-from dspp_reader.tools.generics import clean_data
+from dspp_reader.tools.generics import clean_data, SKY_BRIGHTNESS_UNIT
 
 
 def make_connection_mock(recv_return):
@@ -64,7 +64,7 @@ class TestSQMLE(TestCase):
 
         self.data_for_api = {
             'type': 'r',
-            'magnitude': 1 * u.mag,
+            'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
             'frequency': 100 * u.Hz,
             'period_count': 5 * u.count,
             'period_seconds': 10 * u.second,
@@ -152,8 +152,8 @@ class TestSQMLE(TestCase):
         self.assertRaises(NotImplementedError, self.sqmle._write_to_database, {})
 
     def test_apply_window_correction(self):
-        input_magnitude = 4 * u.mag
-        expected_magnitude = input_magnitude + self.window_correction * u.mag
+        input_magnitude = 4 * SKY_BRIGHTNESS_UNIT
+        expected_magnitude = input_magnitude + self.window_correction * SKY_BRIGHTNESS_UNIT
         test_data = {"magnitude": input_magnitude }
 
         new_data = self.sqmle._apply_window_correction(data=test_data)
@@ -183,7 +183,7 @@ class TestSQMLE(TestCase):
         self.assertEqual(len(data), 6)
         self.assertIsInstance(data['type'], str)
         self.assertIsInstance(data['magnitude'], u.Quantity)
-        self.assertEqual(data['magnitude'].unit, u.mag)
+        self.assertEqual(data['magnitude'].unit, SKY_BRIGHTNESS_UNIT)
         self.assertIsInstance(data['frequency'], u.Quantity)
         self.assertEqual(data['frequency'].unit, u.Hz)
         self.assertIsInstance(data['period_count'], u.Quantity)
@@ -211,7 +211,7 @@ class TestSQMLE(TestCase):
         self.assertEqual(len(data), 7)
         self.assertIsInstance(data['type'], str)
         self.assertIsInstance(data['magnitude'], u.Quantity)
-        self.assertEqual(data['magnitude'].unit, u.mag)
+        self.assertEqual(data['magnitude'].unit, SKY_BRIGHTNESS_UNIT)
         self.assertIsInstance(data['frequency'], u.Quantity)
         self.assertEqual(data['frequency'].unit, u.Hz)
         self.assertIsInstance(data['period_count'], u.Quantity)
@@ -273,7 +273,7 @@ class TestSQMLE(TestCase):
         measurements = [
             {
                 'type': 'r',
-                'magnitude': 1 * u.mag,
+                'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 100 * u.Hz,
                 'period_count': 5 * u.count,
                 'period_seconds': 10 * u.second,
@@ -281,7 +281,7 @@ class TestSQMLE(TestCase):
             },
             {
                 'type': 'r',
-                'magnitude': 3 * u.mag,
+                'magnitude': 3 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 300 * u.Hz,
                 'period_count': 7 * u.count,
                 'period_seconds': 20 * u.second,
@@ -295,7 +295,7 @@ class TestSQMLE(TestCase):
         measurements = [
             {
                 'type': 'r',
-                'magnitude': 1 * u.mag,
+                'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 100 * u.Hz,
                 'period_count': 5 * u.count,
                 'period_seconds': 10 * u.second,
@@ -303,7 +303,7 @@ class TestSQMLE(TestCase):
             },
             {
                 'type': 'c',
-                'magnitude': 3 * u.mag,
+                'magnitude': 3 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 300 * u.Hz,
                 'period_count': 7 * u.count,
                 'period_seconds': 20 * u.second,
@@ -316,7 +316,7 @@ class TestSQMLE(TestCase):
         measurements = [
             {
                 'type': 'r',
-                'magnitude': 1 * u.mag,
+                'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 100 * u.Hz,
                 'period_count': 5 * u.count,
                 'period_seconds': 10 * u.second,
@@ -325,7 +325,7 @@ class TestSQMLE(TestCase):
             },
             {
                 'type': 'r',
-                'magnitude': 3 * u.mag,
+                'magnitude': 3 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 300 * u.Hz,
                 'period_count': 7 * u.count,
                 'period_seconds': 20 * u.second,
@@ -339,7 +339,7 @@ class TestSQMLE(TestCase):
         measurements = [
             {
                 'type': 'r',
-                'magnitude': 1 * u.mag,
+                'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 100 * u.Hz,
                 'period_count': 5 * u.count,
                 'period_seconds': 10 * u.second,
@@ -348,7 +348,7 @@ class TestSQMLE(TestCase):
             },
             {
                 'type': 'r',
-                'magnitude': 3 * u.mag,
+                'magnitude': 3 * SKY_BRIGHTNESS_UNIT,
                 'frequency': 300 * u.Hz,
                 'period_count': 7 * u.count,
                 'period_seconds': 20 * u.second,
@@ -368,14 +368,14 @@ class TestSQMLE(TestCase):
         filename = 'test_file.tsv'
         data = {
             'type': 'r',
-            'magnitude': 1 * u.mag,
+            'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
             'frequency': 100 * u.Hz,
             'period_count': 5 * u.count,
             'period_seconds': 10 * u.second,
             'temperature': 20 * u.C,
             'serial_number': '12345'
         }
-        expected_header = "# Filename test_file.tsv\n# magnitude: mag\n# frequency: Hz\n# period_count: ct\n# period_seconds: s\n# temperature: C\n# type\tmagnitude\tfrequency\tperiod_count\tperiod_seconds\ttemperature\tserial_number\n"
+        expected_header = "# Filename test_file.tsv\n# magnitude: mag / arcsec2\n# frequency: Hz\n# period_count: ct\n# period_seconds: s\n# temperature: C\n# type\tmagnitude\tfrequency\tperiod_count\tperiod_seconds\ttemperature\tserial_number\n"
         header = self.sqmle._get_header(data=data, filename=filename)
         self.assertIsInstance(header, str)
         self.assertEqual(header, expected_header)
@@ -383,7 +383,7 @@ class TestSQMLE(TestCase):
     def test_get_line_for_plain_text(self):
         data = {
             'type': 'r',
-            'magnitude': 1 * u.mag,
+            'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
             'frequency': 100 * u.Hz,
             'period_count': 5 * u.count,
             'period_seconds': 10 * u.second,
@@ -399,7 +399,7 @@ class TestSQMLE(TestCase):
     def test_write_to_file(self):
         data = {
             'type': 'r',
-            'magnitude': 1 * u.mag,
+            'magnitude': 1 * SKY_BRIGHTNESS_UNIT,
             'frequency': 100 * u.Hz,
             'period_count': 5 * u.count,
             'period_seconds': 10 * u.second,

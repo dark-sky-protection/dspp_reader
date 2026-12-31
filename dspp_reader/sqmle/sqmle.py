@@ -18,7 +18,7 @@ from time import sleep
 from zoneinfo import ZoneInfo
 
 from dspp_reader.tools import Device, Site
-from dspp_reader.tools.generics import augment_data, clean_data, get_filename
+from dspp_reader.tools.generics import augment_data, clean_data, get_filename, SKY_BRIGHTNESS_UNIT
 
 logger = logging.getLogger()
 
@@ -318,7 +318,7 @@ class SQMLE(object):
         Returns:
             dict: The processed data with the window correction added to `magnitude`.
         """
-        data['magnitude'] = data['magnitude'] + self.device_window_correction * u.mag
+        data['magnitude'] = data['magnitude'] + self.device_window_correction * SKY_BRIGHTNESS_UNIT
         return data
 
     def _parse_data(self, data, command):
@@ -330,7 +330,7 @@ class SQMLE(object):
                 raise ValueError(f"The command {command.decode().strip()} expects 6 values, but got {len(data)}")
             return {
                 'type': data[0],
-                'magnitude': float(re.sub('m', '', data[1])) * u.mag,
+                'magnitude': float(re.sub('m', '', data[1])) * SKY_BRIGHTNESS_UNIT,
                 'frequency': float(re.sub('Hz', '', data[2])) * u.Hz,
                 'period_count': int(re.sub('c', '', data[3])) * u.count,
                 'period_seconds': float(re.sub('s', '', data[4])) * u.second,
@@ -342,7 +342,7 @@ class SQMLE(object):
             response_type = data[0]
             if response_type != 'r':
                 raise ValueError(f"Invalid response type {response_type}, the command {command.decode().strip()} expected a type `r`")
-            magnitude = float(re.sub('m', '', data[1])) * u.mag
+            magnitude = float(re.sub('m', '', data[1])) * SKY_BRIGHTNESS_UNIT
             frequency = float(re.sub('Hz', '', data[2])) * u.Hz
             period_count = int(re.sub('c', '', data[3])) * u.count
             period_seconds = float(re.sub('s', '', data[4])) * u.second
